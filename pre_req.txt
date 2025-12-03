@@ -1,0 +1,38 @@
+#install Flask Package
+pip install Flask
+
+#install bcrypt package
+pip install bcrypt
+
+
+#database name 
+alumini
+#Command to create req Tables in Postgres SQL
+CREATE TABLE IF NOT EXISTS users (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(120),
+    email VARCHAR(120) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS profiles (
+    id SERIAL PRIMARY KEY,
+    user_name INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    full_name VARCHAR(120) NOT NULL,
+    bio TEXT,
+    role VARCHAR(20) CHECK (role IN ('alumni','student')),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS tasks (
+    id SERIAL PRIMARY KEY,
+    user_name VARCHAR(120),
+    task_text TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+
+# ALTER TABLE tasks DROP COLUMN user_id;
+
+# ALTER TABLE tasks ADD COLUMN user_name VARCHAR(120);

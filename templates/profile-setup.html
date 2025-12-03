@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Create Profile - Alumni-Student Connect</title>
+<style>
+  body {
+    font-family:'Segoe UI', sans-serif;
+    background:url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1600&q=80') no-repeat center center/cover;
+    color:#fff; text-align:center; margin:0; padding:0;
+  }
+  body::before { 
+    content:''; position:fixed; inset:0; 
+    background:rgba(0,0,0,0.7); z-index:-1; 
+  }
+
+  .form-container {
+    margin-top:80px; background:rgba(255,255,255,0.1);
+    padding:30px; border-radius:12px; width:90%; max-width:500px;
+    margin-left:auto; margin-right:auto; backdrop-filter:blur(8px);
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+  }
+
+  h1 { color:#ffb347; margin-bottom:20px; }
+
+  input, textarea, select {
+    width:90%; padding:10px; margin-bottom:15px;
+    border:none; border-radius:8px; outline:none;
+  }
+
+  input[readonly] {
+    background:rgba(255,255,255,0.3);
+    color:#ccc;
+    cursor:not-allowed;
+  }
+
+  button {
+    padding:10px 25px; background:#ff9800; border:none;
+    border-radius:8px; color:white; font-weight:bold; cursor:pointer;
+  }
+
+  button:hover { background:#e68900; }
+
+  .note { font-size:0.9rem; color:#ddd; margin-top:10px; }
+
+  /* Floating Dashboard Button */
+  .dashboard-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: linear-gradient(135deg, #ff9800, #ffb347);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 12px 24px;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+  }
+
+  .dashboard-btn:hover {
+    background: linear-gradient(135deg, #e68900, #ff9800);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  }
+
+  .dashboard-btn i {
+    margin-right: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- 🔒 Immediate Login Check -->
+<script>
+  const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
+  if (!loggedInUser) {
+    alert('You must log in first before creating a profile.');
+    window.location.href = '/login';
+  }
+</script>
+
+  <h1>Create Your Profile</h1>
+  <div class="form-container">
+    <input type="text" id="name" placeholder="Full Name" autocomplete="name">
+    <input type="email" id="email" placeholder="Email" autocomplete="email" readonly>
+    <textarea id="bio" placeholder="Write a short bio..." rows="4"></textarea>
+    <select id="role">
+      <option value="">Select your role</option>
+      <option value="alumni">Alumni</option>
+      <option value="student">Student</option>
+    </select>
+    <div>
+      <button id="saveBtn" type="button">Save Profile</button>
+    </div>
+    <div class="note">You can only create a profile with your logged-in email.</div>
+  </div>
+
+  <!-- 🌟 Floating Dashboard Button -->
+  <button class="dashboard-btn" onclick="goToDashboard()">
+    <i class="fas fa-home"></i> Dashboard
+  </button>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+<script>
+(function () {
+  // Check if user is logged in
+  fetch("/session/check")
+    .then(res => res.json())
+    .then(data => {
+      if (!data.logged_in) {
+        alert("You must log in first before creating a profile.");
+        window.location.href = "/login";
+        return;
+      }
+
+      // If profile already exists, block creation
+      if (data.profile_exists) {
+        alert("Profile already created — redirecting to dashboard.");
+        window.location.href = "/dashboard";
+      }
+
+      // Prefill email from backend user info
+      document.getElementById("email").value = data.email;
+    })
+    .catch(() => alert("Server error — ensure backend is running."));
+})();
+
+
+document.getElementById("saveBtn").addEventListener("click", function () {
+  const name = document.getElementById('name').value.trim();
+  const bio = document.getElementById('bio').value.trim();
+  const role = document.getElementById('role').value;
+
+  if (!name) return alert("Please enter your full name.");
+  if (!role) return alert("Please select your role.");
+
+  fetch("/profile/save", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, bio, role })
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (!data.success) {
+        alert(data.message || "Unable to save profile.");
+        return;
+      }
+
+      alert("Profile created successfully!");
+      window.location.href = role === "alumni" ? "/alumni-directory" : "/student-directory";
+    })
+    .catch(() => alert("Server error — ensure backend is running."));
+});
+</script>
+
+
+</body>
+</html>
